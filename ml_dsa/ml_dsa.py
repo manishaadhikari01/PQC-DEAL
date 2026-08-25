@@ -278,7 +278,7 @@ class ML_DSA_INTERNAL():
 
 
 # expample to test each phase
-mldsa = ML_DSA()
+# mldsa = ML_DSA()
 
 # Key generation
 
@@ -300,16 +300,16 @@ mldsa = ML_DSA()
 # valid = dsa.verify(pk, M, sig)
 
 # print("Verification:", valid)
-pk, sk = mldsa.keygen()
-message = b"hello"
+# pk, sk = mldsa.keygen()
+# message = b"hello"
 # sig = mldsa.sign(sk, message)
 # tampered = bytearray(message)
 # tampered[0] ^= 0xFF
 # valid = mldsa.verify(pk, bytes(tampered), sig)
 # assert valid == False
 # print("✓ Message integrity check passed")      
-sk2, pk2 = mldsa.keygen()
-sig = mldsa.sign(sk, message)
-valid = mldsa.verify(pk2, message, sig)
-assert valid == False
-print("✓ Key-substitution check passed")
+# sk2, pk2 = mldsa.keygen()
+# sig = mldsa.sign(sk, message)
+# valid = mldsa.verify(pk2, message, sig)
+# assert valid == False
+# print("✓ Key-substitution check passed")

@@ -21,6 +21,7 @@ A pure-Python implementation of **ML-KEM** (Module-Lattice-Based Key Encapsulati
   - [How the Complete System Fits Together](#how-the-complete-system-fits-together)
   - [Requirements](#requirements)
   - [Sample Usage](#sample-usage)
+  - [](#)
   - [Limitations \& Honest Caveats](#limitations--honest-caveats)
   - [References](#references)
 
@@ -287,8 +288,7 @@ python terminal2.py
 
 The two terminals perform the ML-KEM handshake automatically on startup, then drop into a chat prompt where every message is signed (ML-DSA) and encrypted before being sent to the other side.
 
-> Update the invocation above if your actual entry points or CLI arguments differ.
-
+![alt text](image.png)
 ---
 
 ## Limitations & Honest Caveats
