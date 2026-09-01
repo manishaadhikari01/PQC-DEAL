@@ -279,17 +279,20 @@ class Encode():
     def sigEncode(self, z, h, c_hash, gamma1, omega):
         output = bytearray()
 
+        output.extend(c_hash)
+
         for poly in z:
             output.extend(self.utils.BitPack_z(poly, gamma1))
 
         output.extend(self.utils.HintBitPack(h, omega, self.k))
 
-        output.extend(c_hash)
-
         return bytes(output)
 
     def sigDecode(self, sig, l, gamma1, omega):
         offset = 0
+
+        c_hash = sig[offset:offset + 32]
+        offset += 32
 
         z = []
 
@@ -308,7 +311,6 @@ class Encode():
         )
         offset += h_bytes
 
-        c_hash = sig[offset:offset + 32]
 
         return z, h, c_hash
 

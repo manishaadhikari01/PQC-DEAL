@@ -22,6 +22,13 @@ A pure-Python implementation of **ML-KEM** (Module-Lattice-Based Key Encapsulati
   - [Requirements](#requirements)
   - [Sample Usage](#sample-usage)
   - [](#)
+  - [NIST KAT Validation](#nist-kat-validation)
+    - [ML-KEM-768](#ml-kem-768)
+    - [ML-DSA-44](#ml-dsa-44)
+    - [Validation Screenshots](#validation-screenshots)
+      - [ML-KEM-768](#ml-kem-768-1)
+      - [ML-DSA-44](#ml-dsa-44-1)
+    - [Validation Status](#validation-status)
   - [Limitations \& Honest Caveats](#limitations--honest-caveats)
   - [References](#references)
 
@@ -288,15 +295,67 @@ python terminal2.py
 
 The two terminals perform the ML-KEM handshake automatically on startup, then drop into a chat prompt where every message is signed (ML-DSA) and encrypted before being sent to the other side.
 
-![alt text](image.png)
+![alt text](images/image.png)
 ---
+
+
+## NIST KAT Validation
+
+The implementations have been validated against **NIST Known Answer Test (KAT) vectors** for the supported parameter sets. The KAT validation checks that the implementation produces the expected deterministic outputs specified by the standard, rather than only checking that its own operations are internally consistent.
+
+### ML-KEM-768
+
+| Operation | Test Cases | Result |
+|---|---:|---|
+| KeyGen | 25 | **25/25 passed** |
+| Encaps | 25 | **25/25 passed** |
+| Decaps | 10 | **10/10 passed** |
+
+All tested ML-KEM-768 KAT cases passed with **0 failures**.
+
+### ML-DSA-44
+
+| Operation | Applicable Tests Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| KeyGen | **25** | 0 | 0 |
+| SignGen | **60** | 0 | 60 |
+| SignVer | **30** | 0 | 30 |
+
+ML-DSA-44 key generation passes all **25/25** KAT cases.
+
+For signing and verification, the available KAT validation reports **no failures** among the implemented test paths. The skipped cases are grouped into two currently unsupported NIST test modes:
+
+- `preHash` (30 SignGen + 15 SignVer cases)
+- `mu`-based internal signing/verification (30 SignGen + 15 SignVer cases)
+
+Therefore, **ML-DSA key generation has full KAT coverage for the tested vectors, while signing and verification currently have partial KAT coverage because the `preHash` and `mu`-based internal modes are not implemented.**
+
+### Validation Screenshots
+
+The following screenshots show the KAT validation runs directly from the project test scripts. They are included as execution evidence for the results reported above.
+
+#### ML-KEM-768
+
+| KeyGen | Encaps | Decaps |
+|---|---|---|
+| ![ML-KEM-768 KeyGen KAT validation](images/keygen_kem.png) | ![ML-KEM-768 Encaps KAT validation](images/encaps.png) | ![ML-KEM-768 Decaps KAT validation](images/decaps.png) |
+
+#### ML-DSA-44
+
+| KeyGen | SignGen | SignVer |
+|---|---|---|
+| ![ML-DSA-44 KeyGen KAT validation](images/keygen.png) | ![ML-DSA-44 SignGen KAT validation](images/siggen.png) | ![ML-DSA-44 SignVer KAT validation](images/sigver.png) |
+
+### Validation Status
+
+Overall, the project has moved beyond self-consistency testing and has been checked against NIST KAT vectors for the implemented test paths. In particular, **ML-KEM-768 passes all tested KeyGen, Encaps, and Decaps KAT cases**, and **ML-DSA-44 KeyGen passes all tested KAT cases**. Remaining ML-DSA signing and verification KAT coverage is limited to the unsupported modes described above.
 
 ## Limitations & Honest Caveats
 
 This is a **learning implementation**, written to understand the algorithms, not to be depended on. Specifically:
 
 - **Not constant-time.** Branching and timing in this code depend on secret data (secret keys, ML-DSA's masking vector `y`, rejection sampling decisions). A real attacker with timing/power access could plausibly recover key material. Production implementations require careful constant-time engineering that this project does not attempt.
-- **Not validated against the official NIST/FIPS 203 and FIPS 204 test vectors (KATs).** Both implementations round-trip correctly against themselves (keygen → encaps → decaps, and sign → verify), and ML-KEM was additionally cross-checked against a reference library, but neither has been validated coefficient-by-coefficient against the official KATs, so subtle deviations from the spec could still exist without being obvious from self-consistency alone.
+- **KAT coverage is not yet complete for every ML-DSA test mode.** ML-KEM-768 passes all tested KeyGen, Encaps, and Decaps KAT cases. ML-DSA-44 KeyGen passes all tested KAT cases. ML-DSA signing and verification have no reported failures in the implemented paths, but `preHash` and `mu`-based internal signing/verification test cases are currently skipped because those modes are not implemented.
 - **Pure Python, unoptimized.** Polynomial multiplication, sampling, and bit-packing are written for clarity, not speed. Expect this to be orders of magnitude slower than reference C/Rust implementations — fine for learning, not for any latency- or throughput-sensitive use.
 - **No side-channel hardening at all** — no blinding, no masking, no protection against fault attacks, in either the ML-KEM/ML-DSA implementations or the messaging app built on top of them.
 - **The messaging app is a protocol demonstration, not a hardened transport.** It has not been reviewed for the kind of protocol-level pitfalls (e.g., replay attacks, key/nonce reuse, denial-of-service on the handshake) that a real secure-messaging protocol needs to rule out explicitly.

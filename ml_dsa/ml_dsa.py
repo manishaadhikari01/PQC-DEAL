@@ -229,6 +229,9 @@ class ML_DSA_INTERNAL():
     def verify_internal(self, pk, M_dash, signature):
         rho, t1 = self.encode.pkDecode(pk)
         z, h, c_tilde = self.encode.sigDecode(signature,self.l,self.gamma1,self.omega)
+        if h is None:
+            return False
+        
         if self.round.sum_hint(h) > self.omega:
             return False
 
@@ -262,7 +265,7 @@ class ML_DSA_INTERNAL():
         w_prime = [
             self.ntt.fromNTT(poly)
             for poly in w_prime_ntt
-        ]
+        ] 
 
         w1 = self.round.UseHintVector(h, w_prime)
 
